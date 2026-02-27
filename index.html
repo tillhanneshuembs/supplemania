@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A3642;
+            --accent: #FFCC00;
+            --white: #FFFFFF;
+            --black: #000000;
+            --neutral-light: #C4D1CB;
+            --neutral-mid: #54666D;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--white);
+            color: var(--primary);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .main-title {
+            color: var(--primary);
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .kacheln {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ----- Controls Card ----- */
+        .controls-card {
+            background-color: var(--white);
+            border: 1px solid var(--neutral-light);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(26, 54, 66, 0.04);
+            position: sticky;
+            top: 30px;
+        }
+
+        .controls-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .controls-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .controls-header svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--primary);
+            opacity: 0.8;
+        }
+
+        .triangle-container {
+            position: relative;
+            width: 100%;
+            max-width: 260px;
+            margin: 0 auto;
+            aspect-ratio: 1.15;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .triangle-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .triangle-path {
+            fill: rgba(196, 209, 203, 0.15);
+            /* very light neutral */
+            stroke: var(--neutral-light);
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+        }
+
+        .triangle-grid {
+            stroke: var(--neutral-light);
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+            opacity: 0.6;
+        }
+
+        .triangle-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            fill: var(--neutral-mid);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+        }
+
+        .triangle-handle {
+            fill: var(--white);
+            stroke: var(--primary);
+            stroke-width: 3.5;
+            cursor: grab;
+            filter: drop-shadow(0 4px 8px rgba(26, 54, 66, 0.15));
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .triangle-handle:active {
+            cursor: grabbing;
+            transform: scale(1.15);
+        }
+
+        .live-weights {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--neutral-light);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .weight-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .weight-val {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .weight-lbl {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--neutral-mid);
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--neutral-mid);
+            border: 1px solid var(--neutral-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: var(--neutral-light);
+            color: var(--primary);
+        }
+
+        .btn-reset:hover svg {
+            transform: rotate(-180deg);
+        }
+
+        /* ----- List Card ----- */
+        .kachel {
+            background-color: var(--white);
+            border: 1px solid var(--neutral-light);
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(26, 54, 66, 0.03);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .kachel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(26, 54, 66, 0.08);
+            border-color: var(--neutral-mid);
+        }
+
+        .kachel.rank-1 {
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(255, 204, 0, 0.15);
+        }
+
+        .kachel.rank-1::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--accent);
+        }
+
+        .kachel-left {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rank-badge {
+            background-color: var(--white);
+            border: 2px solid var(--neutral-light);
+            color: var(--neutral-mid);
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .kachel.rank-1 .rank-badge {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .produkt-bild {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            flex-shrink: 0;
+            mix-blend-mode: multiply;
+        }
+
+        .kachel-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 200px;
+        }
+
+        .produktname {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--primary);
+            line-height: 1.3;
+        }
+
+        .bars-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .bar-label {
+            color: var(--neutral-mid);
+            font-weight: 500;
+        }
+
+        .bar-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Utility */
+        .anim {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Media Queries (Responsive) --- */
+        @media (max-width: 950px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .controls-card {
+                position: static !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .kachel {
+                flex-wrap: wrap;
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .produkt-bild {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="controls-card">
+            <div class="controls-header">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <path
+                        d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z" />
+                </svg>
+                <h2>Deine Präferenzen</h2>
+            </div>
+
+            <div class="triangle-container" id="triangle-container">
+                <svg class="triangle-svg" viewBox="-40 -20 280 230" id="triangle-svg">
+                    <!-- Grid lines for styling -->
+                    <line x1="100" y1="0" x2="100" y2="173.2" class="triangle-grid" />
+                    <line x1="100" y1="86.6" x2="200" y2="173.2" class="triangle-grid" />
+                    <line x1="100" y1="86.6" x2="0" y2="173.2" class="triangle-grid" />
+
+                    <!-- Triangle -->
+                    <path d="M100,0 L200,173.2 L0,173.2 Z" class="triangle-path" id="triangle-bg"></path>
+
+                    <!-- Labels -->
+                    <text x="100" y="-10" text-anchor="middle" class="triangle-label">Performance</text>
+                    <text x="210" y="185" text-anchor="start" class="triangle-label">Geschmack</text>
+                    <text x="-10" y="185" text-anchor="end" class="triangle-label">Preis</text>
+
+                    <!-- Handle -->
+                    <circle cx="100" cy="86.6" r="14" class="triangle-handle" id="triangle-handle"></circle>
+                </svg>
+            </div>
+
+            <div class="live-weights" id="live-weights">
+                <!-- injected by js -->
+            </div>
+
+            <div class="btn-container">
+                <button class="btn-reset" id="btn-reset" title="Zurücksetzen">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                        <path
+                            d="M463.5 224H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5z" />
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="list-section">
+            <div class="header-section">
+                <h1 class="main-title">Vegan Protein Finder</h1>
+            </div>
+            <div class="kacheln" id="kacheln-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { name: "Inlead Vegan Protein", performance: 0.8004715434, price_eur_per_kg: 35.91, taste_sum: 27.0, image: "https://gateway.supplemania.de/media/images/694e5cebd6ccc09fc9acd6ac/1200/webp/Vegan_Protein.webp", link: "https://inlead.de/Inlead-Vegan-Protein-500g-Creamy-Vanilla" },
+            { name: "fayn. ALLVEGAN Protein", performance: 0.8130379590, price_eur_per_kg: 35.87, taste_sum: 26.5, image: "https://gateway.supplemania.de/media/images/693006eecba94774be15e1a4/1200/webp/allvegan_protein.webp", link: "https://fayn.com/products/allvegan-protein?variant=55158018343299" },
+            { name: "Prozis Vegetable Protein", performance: 0.7264155872, price_eur_per_kg: 23.99, taste_sum: 25.0, image: "https://gateway.supplemania.de/media/images/6936a816797caa6b2aef6f28/1200/webp/Vegetable_Protein.webp", link: "https://www.prozis.com/de/de/prozis/vegetable-protein-freaking-good-750-g?modal-description" },
+            { name: "Vit4ever Yummy Vegan Protein", performance: 0.8727439490, price_eur_per_kg: 31.71, taste_sum: 20.5, image: "https://gateway.supplemania.de/media/images/69302750b28c8df42d48beba/1200/webp/Yummy_Vegan_Protein.webp", link: "https://vitaminversand24.com/vit_yummy_whey_vegan" },
+            { name: "More Vegan Protein", performance: 0.8014033118, price_eur_per_kg: 49.48, taste_sum: 21.5, image: "https://gateway.supplemania.de/media/images/69309180cba94774be19219c/1200/webp/More_Vegan_Protein.webp", link: "https://www.morenutrition.de/discount/Supplemania?redirect=/products/more-vegan-protein?variant=51094742565028" },
+            { name: "Bodylab24 Vegan Protein", performance: 0.3615983419, price_eur_per_kg: 19.99, taste_sum: 21.0, image: "https://gateway.supplemania.de/media/images/6930833dcba94774be18d42f/1200/webp/Vegan_Protein.webp", link: "https://tidd.ly/49KDvb9" },
+            { name: "ESN Designer Plant Based Protein", performance: 0.4923593742, price_eur_per_kg: 39.55, taste_sum: 22.5, image: "https://gateway.supplemania.de/media/images/698a6e70ba41f7bd74bf2c08/1200/webp/Designer_Plant_Based_Protein.webp", link: "https://www.esn.com/discount/SUPPLEMANIA?redirect=/products/designer-plant-based&utm_source=instagram&utm_medium=influencer&utm_campaign=SUPPLEMANIA" },
+            { name: "Rocka Protein Shake", performance: 0.4150608755, price_eur_per_kg: 37.99, taste_sum: 24.0, image: "https://gateway.supplemania.de/media/images/69596c2ffd387d0575919333/1200/webp/Protein_Shake.webp", link: "https://www.rockanutrition.de/collections/proteinpulver/products/protein-shake-veganes-proteinpulver" },
+            { name: "Rocka NoWhey Pro", performance: 0.5592883200, price_eur_per_kg: 47.99, taste_sum: 17.0, image: "https://gateway.supplemania.de/media/images/69596d7b9e0d7f4c1b6bde41/1200/webp/No_Whey_Pro.webp", link: "https://www.rockanutrition.de/collections/proteinpulver/products/no-whey-pro" },
+            { name: "Myprotein Impact Vegan Protein", performance: 0.1005891595, price_eur_per_kg: 22.99, taste_sum: 12.5, image: "https://gateway.supplemania.de/media/images/69531ec25e6497b1dc6c0a1e/1200/webp/Vegane_Protein-Mischung.webp", link: "https://tidd.ly/45mFQb6" }
+        ];
+
+        const maxTaste = Math.max(...products.map(p => p.taste_sum));
+        const minTaste = Math.min(...products.map(p => p.taste_sum));
+        const maxPrice = Math.max(...products.map(p => p.price_eur_per_kg));
+        const minPrice = Math.min(...products.map(p => p.price_eur_per_kg));
+
+        const normData = products.map(p => ({
+            ...p,
+            perf_norm: p.performance,
+            taste_norm: maxTaste === minTaste ? 0.5 : (p.taste_sum - minTaste) / (maxTaste - minTaste),
+            price_norm: maxPrice === minPrice ? 0.5 : 1 - ((p.price_eur_per_kg - minPrice) / (maxPrice - minPrice))
+        }));
+
+        // initial weights (60/30/10)
+        let currentWPerf = 0.6;
+        let currentWTaste = 0.3;
+        let currentWPrice = 0.1;
+
+        const container = document.getElementById('kacheln-container');
+        const btnReset = document.getElementById('btn-reset');
+        const liveWeightsLabel = document.getElementById('live-weights');
+
+        const svg = document.getElementById('triangle-svg');
+        const handle = document.getElementById('triangle-handle');
+
+        // Triangle vertices (SVG coordinates)
+        const A = { x: 100, y: 0 };       // Performance
+        const B = { x: 200, y: 173.2 };   // Geschmack
+        const C = { x: 0, y: 173.2 };     // Preis
+
+        // --- Triangle Logic ---
+        function updateHandlePositionFromWeights() {
+            // point = wPerf*A + wTaste*B + wPrice*C
+            const x = currentWPerf * A.x + currentWTaste * B.x + currentWPrice * C.x;
+            const y = currentWPerf * A.y + currentWTaste * B.y + currentWPrice * C.y;
+            handle.setAttribute('cx', x);
+            handle.setAttribute('cy', y);
+        }
+
+        function render() {
+            liveWeightsLabel.innerHTML = `
+                <div class="weight-item"><span class="weight-val">${Math.round(currentWPerf * 100)}%</span><span class="weight-lbl">Performance</span></div>
+                <div class="weight-item"><span class="weight-val">${Math.round(currentWTaste * 100)}%</span><span class="weight-lbl">Geschmack</span></div>
+                <div class="weight-item"><span class="weight-val">${Math.round(currentWPrice * 100)}%</span><span class="weight-lbl">Preis</span></div>
+            `;
+
+            const scored = normData.map(p => {
+                const finalScore = (currentWPerf * p.perf_norm + currentWTaste * p.taste_norm + currentWPrice * p.price_norm) * 100;
+                return { ...p, finalScore };
+            });
+
+            scored.sort((a, b) => b.finalScore - a.finalScore);
+            const top10 = scored.slice(0, 10);
+
+            container.innerHTML = top10.map((p, i) => `
+            <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="kachel anim ${i === 0 ? 'rank-1' : ''}">
+                <div class="kachel-left">
+                    <span class="rank-badge">#${i + 1}</span>
+                </div>
+                <img class="produkt-bild" src="${p.image}" alt="${p.name}" loading="lazy">
+                <div class="kachel-main">
+                    <h3 class="produktname">${p.name}</h3>
+                    <div class="bars-container">
+                        <div class="bar-row">
+                            <span class="bar-label">Performance:</span>
+                            <span class="bar-value">${Math.round(p.performance * 100)}/100</span>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">Geschmack:</span>
+                            <span class="bar-value">${(p.taste_sum / 3).toFixed(1)}/10</span>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">Preis:</span>
+                            <span class="bar-value">${p.price_eur_per_kg.toFixed(2).replace('.', ',')} €/kg</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            `).join('');
+
+            const cards = container.querySelectorAll('.kachel');
+            cards.forEach(card => {
+                card.classList.remove('anim');
+                void card.offsetWidth; // trigger reflow
+                card.classList.add('anim');
+            });
+        }
+
+        // --- Barycentric Coordinate Calculation ---
+        function getBarycentric(px, py) {
+            let v0 = { x: B.x - A.x, y: B.y - A.y };
+            let v1 = { x: C.x - A.x, y: C.y - A.y };
+            let v2 = { x: px - A.x, y: py - A.y };
+
+            let d00 = v0.x * v0.x + v0.y * v0.y;
+            let d01 = v0.x * v1.x + v0.y * v1.y;
+            let d11 = v1.x * v1.x + v1.y * v1.y;
+            let d20 = v2.x * v0.x + v2.y * v0.y;
+            let d21 = v2.x * v1.x + v2.y * v1.y;
+
+            let denom = d00 * d11 - d01 * d01;
+
+            let v = (d11 * d20 - d01 * d21) / denom;
+            let w = (d00 * d21 - d01 * d20) / denom;
+            let u = 1.0 - v - w;
+
+            if (u < 0) {
+                let t = clamp((d20 + d21) / (v0.x * v0.x + v0.y * v0.y + v1.x * v1.x + v1.y * v1.y), 0, 1);
+                v = clamp(v, 0, 1);
+                w = 1 - v;
+                u = 0;
+            } else if (v < 0) {
+                v = 0;
+                w = clamp(w, 0, 1);
+                u = 1 - w;
+            } else if (w < 0) {
+                w = 0;
+                v = clamp(v, 0, 1);
+                u = 1 - v;
+            }
+
+            const sum = u + v + w;
+            return { u: u / sum, v: v / sum, w: w / sum };
+        }
+
+        function clamp(val, min, max) {
+            return Math.min(Math.max(val, min), max);
+        }
+
+        let isDragging = false;
+
+        function getMousePos(evt) {
+            let CTM = svg.getScreenCTM();
+            let x = evt.clientX || (evt.touches && evt.touches[0].clientX);
+            let y = evt.clientY || (evt.touches && evt.touches[0].clientY);
+            return {
+                x: (x - CTM.e) / CTM.a,
+                y: (y - CTM.f) / CTM.d
+            };
+        }
+
+        function handlePointerDown(evt) {
+            isDragging = true;
+            handlePointerMove(evt);
+            svg.setPointerCapture(evt.pointerId);
+        }
+
+        function handlePointerMove(evt) {
+            if (!isDragging) return;
+            evt.preventDefault();
+
+            let pos = getMousePos(evt);
+            let weights = getBarycentric(pos.x, pos.y);
+
+            currentWPerf = weights.u;
+            currentWTaste = weights.v;
+            currentWPrice = weights.w;
+
+            updateHandlePositionFromWeights();
+            render();
+        }
+
+        function handlePointerUp(evt) {
+            isDragging = false;
+            svg.releasePointerCapture(evt.pointerId);
+        }
+
+        svg.addEventListener('pointerdown', handlePointerDown);
+        svg.addEventListener('pointermove', handlePointerMove);
+        svg.addEventListener('pointerup', handlePointerUp);
+        svg.addEventListener('pointercancel', handlePointerUp);
+
+        svg.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+        svg.addEventListener('touchmove', (e) => { e.preventDefault(); handlePointerMove(e); }, { passive: false });
+        svg.addEventListener('touchend', handlePointerUp);
+
+        function resetWeights() {
+            currentWPerf = 0.6;
+            currentWTaste = 0.3;
+            currentWPrice = 0.1;
+            updateHandlePositionFromWeights();
+            render();
+        }
+
+        btnReset.addEventListener('click', resetWeights);
+        handle.addEventListener('dblclick', resetWeights);
+
+        updateHandlePositionFromWeights();
+        render();
+    </script>
+</body>
+
+</html>
